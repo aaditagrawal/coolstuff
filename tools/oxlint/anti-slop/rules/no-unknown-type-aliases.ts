@@ -57,6 +57,8 @@ export const noUnknownTypeAliasesRule = defineRule({
 					}
 				}
 				for (const alias of aliases.values()) {
+					const name = referencedAliasName(alias.typeAnnotation);
+					if (alias.typeParameters?.params.some((param) => param.name.name === name)) continue;
 					if (!resolvesToUnknown(alias.typeAnnotation, new Set([alias.id.name]))) continue;
 					context.report({
 						node: alias.id,

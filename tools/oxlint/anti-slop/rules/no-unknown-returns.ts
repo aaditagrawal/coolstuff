@@ -72,7 +72,8 @@ export const noUnknownReturnsRule = defineRule({
       }
       const nextVisited = new Set(visited);
       nextVisited.add(name);
-      return resolvesToUnknown(alias.typeAnnotation, shadowedAliases, nextVisited);
+      // The alias body is in module scope, outside the function's type parameters.
+      return resolvesToUnknown(alias.typeAnnotation, new Set(), nextVisited);
     };
 
     const checkReturnType = (node: FunctionWithReturnType) => {
