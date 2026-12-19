@@ -77,7 +77,8 @@ export const noObjectParametersRule = defineRule({
 			if (alias === undefined) return false;
 			const nextVisited = new Set(visited);
 			nextVisited.add(type.typeName.name);
-			return resolvesToObject(alias, shadowedAliases, nextVisited);
+			// The alias body is in module scope, outside the function's type parameters.
+			return resolvesToObject(alias, new Set(), nextVisited);
 		};
 
 		const checkParameters = (node: ParameterOwner) => {

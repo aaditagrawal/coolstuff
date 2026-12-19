@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { staticMethodName } from "../shared/static-method.ts";
 
 import type { ESTree, Scope, SourceCode, Variable } from "@oxlint/plugins";
 
@@ -49,19 +50,9 @@ function isTestFrameworkObject(
 }
 
 function moduleMockCall(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
-  if (!("property" in callee) || !("object" in callee) || !("computed" in callee)) return false;
+  if (callee.type !== "MemberExpression") return false;
   if (!isTestFrameworkObject(sourceCode, callee.object)) return false;
-  const property = callee.property;
-  const method = callee.computed
-    ? property.type === "Literal" &&
-      (property.value === "doMock" ||
-        property.value === "mock" ||
-        property.value === "unstable_mockModule")
-      ? property.value
-      : null
-    : property.type === "Identifier"
-      ? property.name
-      : null;
+  const method = staticMethodName(callee);
   return method !== null && moduleMockMethods.has(method);
 }
 

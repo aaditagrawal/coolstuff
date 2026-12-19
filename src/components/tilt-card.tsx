@@ -15,6 +15,7 @@ let activeCardId: string | null = null;
 let hoveredCardId: string | null = null;
 let hasInteracted = false;
 const listeners: Set<() => void> = new Set();
+const FLAT = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)";
 
 function notifyListeners() {
   listeners.forEach((fn) => fn());
@@ -37,9 +38,7 @@ export function TiltCard({ children, className = "", id, defaultSelected = false
   const [isActive, setIsActive] = useState(false);
   const [touchOrigin, setTouchOrigin] = useState({ x: 50, y: 50 });
   const [trailAngle, setTrailAngle] = useState(0);
-  const [transform, setTransform] = useState(
-    "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)",
-  );
+  const [transform, setTransform] = useState(FLAT);
   const [shimmerPos, setShimmerPos] = useState(-100);
   const [isSelected, setIsSelected] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
@@ -104,7 +103,10 @@ export function TiltCard({ children, className = "", id, defaultSelected = false
     return () => {
       clearInterval(interval);
       clearInterval(shimmerInterval);
-      if (tiltInterval) clearInterval(tiltInterval);
+      if (tiltInterval !== null) {
+        clearInterval(tiltInterval);
+        setTransform(FLAT);
+      }
     };
   }, [isActive, isSelected, isTouchDevice]);
 
@@ -135,7 +137,7 @@ export function TiltCard({ children, className = "", id, defaultSelected = false
 
     const handleMouseLeave = () => {
       setHoveredCard(null);
-      setTransform("perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)");
+      setTransform(FLAT);
     };
 
     card.addEventListener("mousemove", handleMouseMove);
@@ -160,7 +162,7 @@ export function TiltCard({ children, className = "", id, defaultSelected = false
 
     if (activeCardId === id) {
       setActiveCard(null);
-      setTransform("perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)");
+      setTransform(FLAT);
     } else {
       setActiveCard(id);
     }

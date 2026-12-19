@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode, RefObject } from "react";
 
 import { readDitherCell, resolveColor, subscribeToTheme } from "@/lib/dither/color";
 import { withoutSharedHelpers } from "@/lib/dither/glsl";
+import { isInView } from "@/lib/dither/intersection";
 import { getThresholdMap } from "@/lib/dither/matrices";
 import type { DitherMatrix, ThresholdMap } from "@/lib/dither/matrices";
 import { useFrameLoop, usePrefersReducedMotion } from "@/lib/dither/motion";
@@ -467,8 +468,8 @@ const useContextSlot = (ref: RefObject<Element | null>): boolean => {
     };
     slots.add(slot);
     const nearObserver = new IntersectionObserver(
-      ([entry]) => {
-        slot.near = entry?.isIntersecting ?? false;
+      (entries) => {
+        slot.near = isInView(entries);
         if (slot.near) {
           slot.lastSeen = performance.now();
           requestContext(slot);
@@ -480,8 +481,8 @@ const useContextSlot = (ref: RefObject<Element | null>): boolean => {
     );
     // Coming on screen can take a context from one that is only nearby, and
     // leaving the screen hands it to an on-screen shader that is waiting.
-    const screenObserver = new IntersectionObserver(([entry]) => {
-      slot.onScreen = entry?.isIntersecting ?? false;
+    const screenObserver = new IntersectionObserver((entries) => {
+      slot.onScreen = isInView(entries);
       if (slot.onScreen && slot.near) {
         slot.lastSeen = performance.now();
         requestContext(slot);
@@ -661,7 +662,7 @@ export const DitherShader = ({
         // Accumulate so a change of `speed` never jumps the motion.
         timeRef.current += delta * live.current.speed;
         hasRunRef.current = true;
-      } else if (reducedMotion || !hasRunRef.current) {
+      } else if (reducedMotion || (!animate && !hasRunRef.current)) {
         timeRef.current = time;
       }
       drawRef.current?.();

@@ -1,4 +1,5 @@
 import type { ESTree, Scope, SourceCode, Variable } from "@oxlint/plugins";
+import { staticMethodName } from "./static-method.ts";
 
 function resolveVariable(
   sourceCode: SourceCode,
@@ -26,10 +27,9 @@ export function isGlobalReflectMethodCall(
   callee: ESTree.Expression,
   methodName: string,
 ): boolean {
-  if (!("property" in callee) || !("object" in callee) || !("computed" in callee)) return false;
-  if (!isGlobalReflect(sourceCode, callee.object)) return false;
-  const property = callee.property;
-  return callee.computed
-    ? property.type === "Literal" && property.value === methodName
-    : property.type === "Identifier" && property.name === methodName;
+  return (
+    callee.type === "MemberExpression" &&
+    isGlobalReflect(sourceCode, callee.object) &&
+    staticMethodName(callee) === methodName
+  );
 }
