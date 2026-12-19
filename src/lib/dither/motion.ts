@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
+import { frameTiming } from "./frame";
+import { isInView } from "./intersection";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -47,10 +49,9 @@ export const useInView = (
     if (!el) {
       return;
     }
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry?.isIntersecting ?? false),
-      { rootMargin },
-    );
+    const observer = new IntersectionObserver((entries) => setInView(isInView(entries)), {
+      rootMargin,
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, [ref, rootMargin]);
@@ -85,9 +86,6 @@ export interface FrameLoopOptions {
 }
 
 const NO_TARGET: RefObject<Element | null> = { current: null };
-
-// One long frame (a tab switch, a debugger) must not jump the motion.
-const MAX_DELTA = 0.1;
 
 /**
  * A requestAnimationFrame loop that runs only when it can be seen. It
@@ -127,14 +125,12 @@ export const useFrameLoop = (
     let lastDraw = -Infinity;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      const delta = Math.min((now - lastTick) / 1000, MAX_DELTA);
+      const { elapsed, draw } = frameTiming(now, lastTick, lastDraw, interval);
       lastTick = now;
-      timeRef.current += delta;
-      // A small tolerance so 60Hz screens hit 30fps evenly.
-      if (now - lastDraw >= interval - 2) {
-        const sinceDraw = Math.min((now - lastDraw) / 1000, MAX_DELTA);
+      timeRef.current += elapsed / 1000;
+      if (draw !== null) {
         lastDraw = now;
-        callbackRef.current(timeRef.current, sinceDraw);
+        callbackRef.current(timeRef.current, draw / 1000);
       }
     };
     frame = requestAnimationFrame(tick);
