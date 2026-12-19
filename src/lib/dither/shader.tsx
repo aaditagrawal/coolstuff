@@ -662,7 +662,7 @@ export const DitherShader = ({
         // Accumulate so a change of `speed` never jumps the motion.
         timeRef.current += delta * live.current.speed;
         hasRunRef.current = true;
-      } else if (reducedMotion || !hasRunRef.current) {
+      } else if (reducedMotion || (!animate && !hasRunRef.current)) {
         timeRef.current = time;
       }
       drawRef.current?.();

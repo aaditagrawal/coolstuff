@@ -112,7 +112,8 @@ export const useFrameLoop = (
   const timeRef = useRef(0);
 
   useEffect(() => {
-    if (isStatic) {
+    // Reduced motion can replace a held frame even when already disabled.
+    if (reducedMotion || !enabled) {
       callbackRef.current(stillTime, 0);
       return;
     }
@@ -126,16 +127,16 @@ export const useFrameLoop = (
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const { elapsed, draw } = frameTiming(now, lastTick, lastDraw, interval);
-      lastTick = now;
+      lastTick = Math.max(now, lastTick);
       timeRef.current += elapsed / 1000;
       if (draw !== null) {
-        lastDraw = now;
+        lastDraw = lastTick;
         callbackRef.current(timeRef.current, draw / 1000);
       }
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isStatic, isRunning, fps, stillTime]);
+  }, [reducedMotion, enabled, isRunning, fps, stillTime]);
 
   if (isStatic) {
     return "static";

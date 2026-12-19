@@ -1,3 +1,4 @@
 export function isInView(entries: readonly { isIntersecting: boolean }[]): boolean {
-  return entries[0]?.isIntersecting ?? false;
+  // Each observer watches one target and may deliver several crossings together.
+  return entries[entries.length - 1]?.isIntersecting ?? false;
 }

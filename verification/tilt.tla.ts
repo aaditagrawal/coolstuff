@@ -9,12 +9,9 @@ export function tick() {
 }
 
 export function touch(card: 0 | 1) {
-  if (selected === card) {
-    selected = -1;
-    tilted[card] = false;
-  } else {
-    selected = card;
-  }
+  // Changing selection cleans up the previous card's tilt interval.
+  if (selected >= 0) tilted[selected] = false;
+  selected = selected === card ? -1 : card;
 }
 
 export function inactiveCardsAreFlat() {

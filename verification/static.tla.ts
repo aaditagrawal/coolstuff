@@ -12,11 +12,11 @@ export function draw() {
 
 export function render(enabled: boolean, prefersReduced: boolean) {
   // useFrameLoop dispatches the still callback only when its effect reruns.
-  const wasStatic = reduced || !animate;
+  const rerun = enabled !== animate || prefersReduced !== reduced;
   animate = enabled;
   reduced = prefersReduced;
   const isStatic = reduced || !animate;
-  if (wasStatic !== isStatic && isStatic && (reduced || !hasRun)) still = true;
+  if (rerun && isStatic && (reduced || !hasRun)) still = true;
 }
 
 export function preferenceOverridesHold() {
